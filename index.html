@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Delivery — أكلك لحد عندك</title>
+  <style>
+    :root{--green:#198754;--green-dark:#11663e;--mint:#eaf7ef;--text:#202923;--muted:#718078;--line:#e7eee9;--white:#fff;--shadow:0 12px 35px rgba(22,75,45,.09)}
+    *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#fbfdfb;color:var(--text)}
+    button,input,textarea{font:inherit} button{cursor:pointer}
+    .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+    .nav{max-width:1180px;margin:auto;padding:16px 22px;display:flex;align-items:center;gap:24px}
+    .logo{font-size:25px;font-weight:800;color:var(--green);white-space:nowrap}.logo span{color:#26352b}
+    .search{flex:1;position:relative}.search input{width:100%;padding:13px 44px 13px 14px;border:1px solid var(--line);border-radius:14px;background:#f8fbf9;outline:none}.search:before{content:"⌕";position:absolute;right:16px;top:6px;font-size:25px;color:var(--muted)}
+    .cart-button,.primary{border:0;background:var(--green);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700}.cart-button:hover,.primary:hover{background:var(--green-dark)}
+    .hero{max-width:1180px;margin:28px auto 22px;padding:0 22px}.hero-inner{background:linear-gradient(110deg,#e5f5e9,#f5fbf6);border-radius:24px;min-height:230px;padding:35px 42px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+    .hero h1{font-size:clamp(27px,4vw,42px);margin:0 0 12px;line-height:1.4}.hero p{color:#607267;margin:0 0 22px;line-height:1.8}.hero-art{font-size:100px;filter:drop-shadow(0 12px 10px #a5cbb1);padding-left:30px}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 22px 60px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 15px}.section-head h2{font-size:23px;margin:0}.section-head small{color:var(--muted)}
+    .categories{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 24px}.category{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 17px;color:#4d5d53}.category.active,.category:hover{background:var(--green);border-color:var(--green);color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.food-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px rgba(20,60,35,.035);transition:.2s}.food-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .food-img{height:170px;display:grid;place-items:center;background:linear-gradient(135deg,#edf8f0,#d9efdf);font-size:83px}.food-info{padding:16px}.food-title{display:flex;justify-content:space-between;gap:8px;align-items:center}.food-title h3{font-size:17px;margin:0}.rating{font-size:13px;color:#b17a16;white-space:nowrap}.desc{color:var(--muted);font-size:13px;line-height:1.7;min-height:42px;margin:9px 0 13px}.food-bottom{display:flex;align-items:center;justify-content:space-between}.price{font-weight:800;color:var(--green);font-size:17px}.add{border:0;background:var(--mint);color:var(--green-dark);border-radius:10px;padding:9px 13px;font-weight:700}.add:hover{background:#d4efdd}
+    .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:35px}
+    .overlay{position:fixed;inset:0;background:#14251b77;z-index:20;display:none}.overlay.show{display:block}.drawer{position:absolute;left:0;top:0;height:100%;width:min(440px,100%);background:#fff;padding:22px;overflow:auto;box-shadow:var(--shadow)}.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}.drawer-head h2{margin:0}.close{border:0;background:#f1f5f2;border-radius:9px;width:36px;height:36px;font-size:20px}
+    .cart-items{padding:12px 0}.cart-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.cart-emoji{font-size:35px;background:var(--mint);border-radius:12px;padding:8px}.cart-detail{flex:1}.cart-detail strong{display:block}.cart-detail small{color:var(--muted)}.qty{display:flex;align-items:center;gap:9px;margin-top:8px}.qty button{border:1px solid var(--line);background:#fff;border-radius:7px;width:26px;height:26px}.remove{border:0;background:none;color:#bd4b4b;font-size:12px;margin-top:5px}
+    .summary{border-top:1px solid var(--line);padding-top:15px}.sum-row{display:flex;justify-content:space-between;margin:10px 0;color:#5e6d63}.sum-row.total{font-size:19px;font-weight:800;color:var(--text)}.checkout{width:100%;margin-top:12px}
+    .checkout-form{display:none;margin-top:15px}.checkout-form.show{display:block}.checkout-form label{display:block;font-size:14px;font-weight:700;margin:13px 0 7px}.checkout-form input,.checkout-form textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;outline:none}.checkout-form textarea{min-height:75px;resize:vertical}.notice{display:none;background:#eaf7ef;color:#17653d;padding:13px;border-radius:10px;margin-top:12px;line-height:1.7}.notice.show{display:block}
+    footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--line);font-size:13px}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-inner{padding:28px}.hero-art{font-size:75px}}
+    @media(max-width:560px){.nav{gap:10px;padding:12px}.logo{font-size:20px}.search input{padding:11px 36px 11px 8px}.cart-button{padding:10px 12px}.hero{margin-top:16px}.hero-inner{padding:24px;min-height:190px}.hero-art{font-size:55px;padding:0}.hero p{font-size:14px}.grid{grid-template-columns:1fr 1fr;gap:10px}.food-img{height:125px;font-size:60px}.food-info{padding:11px}.food-title{display:block}.food-title h3{font-size:15px;margin-bottom:5px}.desc{font-size:12px;min-height:52px}.food-bottom{align-items:flex-end}.price{font-size:14px}.add{padding:8px;font-size:12px}.section-head h2{font-size:20px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav">
+      <div class="logo">Food <span>Delivery</span> 🌿</div>
+      <div class="search"><input id="searchInput" type="search" placeholder="ابحث عن وجبتك المفضلة..." aria-label="ابحث عن الطعام"></div>
+      <button class="cart-button" id="openCart">🛒 السلة (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>أكلك المفضل... لحد عندك 🍃</h1>
+        <p>وجبات طازجة، مذاق رائع، وتوصيل لحد باب البيت.<br>اختار وجبتك واطلبها بسهولة.</p>
+        <button class="primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">اكتشف القائمة</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">🥗</div>
+    </div>
+  </section>
+
+  <main class="wrap" id="menu">
+    <div class="section-head"><h2>اختار من قائمتنا</h2><small>وجبات محضّرة بحب 💚</small></div>
+    <div class="categories" id="categories">
+      <button class="category active" data-category="الكل">الكل</button>
+      <button class="category" data-category="برجر">🍔 برجر</button>
+      <button class="category" data-category="بيتزا">🍕 بيتزا</button>
+      <button class="category" data-category="سلطات">🥗 سلطات</button>
+      <button class="category" data-category="وجبات">🍗 وجبات</button>
+      <button class="category" data-category="مشروبات">🥤 مشروبات</button>
+    </div>
+    <div class="grid" id="foodGrid"></div>
+  </main>
+
+  <footer>© 2026 Food Delivery — كل وجبة أحلى لما توصلك طازة 💚</footer>
+
+  <div class="overlay" id="cartOverlay">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="سلة المشتريات">
+      <div class="drawer-head"><h2>سلة المشتريات 🛒</h2><button class="close" id="closeCart" aria-label="إغلاق">×</button></div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="summary">
+        <div class="sum-row"><span>المجموع الفرعي</span><strong id="subtotal">0 ج.م</strong></div>
+        <div class="sum-row"><span>التوصيل</span><strong id="delivery">25 ج.م</strong></div>
+        <div class="sum-row total"><span>الإجمالي</span><strong id="total">0 ج.م</strong></div>
+        <button class="primary checkout" id="checkoutBtn">متابعة وإتمام الطلب</button>
+      </div>
+      <form class="checkout-form" id="checkoutForm">
+        <h3>بيانات التوصيل</h3>
+        <label for="customerName">الاسم</label><input id="customerName" required placeholder="اكتب اسمك">
+        <label for="customerPhone">رقم الهاتف</label><input id="customerPhone" required type="tel" placeholder="01xxxxxxxxx" pattern="[0-9+ ]{8,15}">
+        <label for="customerAddress">عنوان التوصيل</label><textarea id="customerAddress" required placeholder="المنطقة، الشارع، رقم العقار..."></textarea>
+        <label for="notes">ملاحظات (اختياري)</label><textarea id="notes" placeholder="أي تفاصيل إضافية للطلب"></textarea>
+        <button class="primary checkout" type="submit">تأكيد الطلب</button>
+      </form>
+      <div class="notice" id="successNotice"></div>
+    </aside>
+  </div>
+
+  <script>
+    const foods = [
+      {id:1,name:"برجر كلاسيك",category:"برجر",price:120,emoji:"🍔",rating:"⭐ 4.8",desc:"برجر لحم مع خس وطماطم وجبنة وصوص خاص."},
+      {id:2,name:"برجر دجاج كرسبي",category:"برجر",price:105,emoji:"🍔",rating:"⭐ 4.7",desc:"دجاج مقرمش مع خس ومايونيز في خبز طازج."},
+      {id:3,name:"بيتزا مارجريتا",category:"بيتزا",price:140,emoji:"🍕",rating:"⭐ 4.9",desc:"جبنة موزاريلا وصلصة طماطم وريحان."},
+      {id:4,name:"بيتزا خضار",category:"بيتزا",price:135,emoji:"🍕",rating:"⭐ 4.6",desc:"مزيج من الخضروات الطازجة والجبنة."},
+      {id:5,name:"سلطة سيزر",category:"سلطات",price:85,emoji:"🥗",rating:"⭐ 4.8",desc:"خس طازج وقطع دجاج وصوص سيزر."},
+      {id:6,name:"سلطة يونانية",category:"سلطات",price:75,emoji:"🥙",rating:"⭐ 4.5",desc:"خيار وطماطم وزيتون وجبنة فيتا."},
+      {id:7,name:"وجبة دجاج مشوي",category:"وجبات",price:160,emoji:"🍗",rating:"⭐ 4.9",desc:"دجاج مشوي يقدم مع أرز وسلطة."},
+      {id:8,name:"وجبة فراخ مقرمشة",category:"وجبات",price:150,emoji:"🍟",rating:"⭐ 4.7",desc:"قطع دجاج مقرمشة مع بطاطس وصوص."},
+      {id:9,name:"عصير برتقال",category:"مشروبات",price:35,emoji:"🍊",rating:"⭐ 4.6",desc:"عصير برتقال طبيعي ومنعش."}
+    ];
+    let cart = [];
+    let activeCategory = "الكل";
+    const money = n => `${n.toLocaleString("en-US")} ج.م`;
+
+    function renderFoods(){
+      const term = document.getElementById("searchInput").value.trim().toLowerCase();
+      const shown = foods.filter(f => (activeCategory==="الكل" || f.category===activeCategory) && (f.name.toLowerCase().includes(term) || f.desc.toLowerCase().includes(term)));
+      document.getElementById("foodGrid").innerHTML = shown.length ? shown.map(f => `
+        <article class="food-card">
+          <div class="food-img">${f.emoji}</div>
+          <div class="food-info">
+            <div class="food-title"><h3>${f.name}</h3><span class="rating">${f.rating}</span></div>
+            <p class="desc">${f.desc}</p>
+            <div class="food-bottom"><span class="price">${money(f.price)}</span><button class="add" onclick="addToCart(${f.id})">+ أضف للسلة</button></div>
+          </div>
+        </article>`).join("") : `<div class="empty">مفيش نتائج مطابقة لبحثك.</div>`;
+    }
+
+    function addToCart(id){
+      const item = cart.find(x=>x.id===id);
+      if(item) item.qty++; else cart.push({...foods.find(f=>f.id===id),qty:1});
+      updateCart();
+    }
+    function changeQty(id,delta){
+      const item=cart.find(x=>x.id===id); if(!item)return;
+      item.qty+=delta; if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+      updateCart();
+    }
+    function removeItem(id){cart=cart.filter(x=>x.id!==id);updateCart()}
+    function updateCart(){
+      const count=cart.reduce((s,x)=>s+x.qty,0);
+      const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
+      const delivery=subtotal>0?25:0;
+      document.getElementById("cartCount").textContent=count;
+      document.getElementById("subtotal").textContent=money(subtotal);
+      document.getElementById("delivery").textContent=money(delivery);
+      document.getElementById("total").textContent=money(subtotal+delivery);
+      document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>`
+        <div class="cart-item">
+          <div class="cart-emoji">${x.emoji}</div>
+          <div class="cart-detail"><strong>${x.name}</strong><small>${money(x.price)} للقطعة</small>
+            <div class="qty"><button onclick="changeQty(${x.id},-1)">−</button><b>${x.qty}</b><button onclick="changeQty(${x.id},1)">+</button></div>
+            <button class="remove" onclick="removeItem(${x.id})">حذف من السلة</button>
+          </div>
+          <strong>${money(x.price*x.qty)}</strong>
+        </div>`).join(""):`<div class="empty">السلة لسه فاضية. اختار وجبتك المفضلة 💚</div>`;
+      if(!cart.length){document.getElementById("checkoutForm").classList.remove("show");document.getElementById("successNotice").classList.remove("show")}
+    }
+    const overlay=document.getElementById("cartOverlay");
+    document.getElementById("openCart").onclick=()=>overlay.classList.add("show");
+    document.getElementById("closeCart").onclick=()=>overlay.classList.remove("show");
+    overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.classList.remove("show")});
+    document.getElementById("searchInput").addEventListener("input",renderFoods);
+    document.getElementById("categories").addEventListener("click",e=>{
+      const btn=e.target.closest("[data-category]");if(!btn)return;
+      activeCategory=btn.dataset.category;
+      document.querySelectorAll(".category").forEach(b=>b.classList.toggle("active",b===btn));
+      renderFoods();
+    });
+    document.getElementById("checkoutBtn").onclick=()=>{
+      if(!cart.length){alert("أضف وجبة واحدة على الأقل قبل إتمام الطلب.");return}
+      document.getElementById("checkoutForm").classList.toggle("show");
+      document.getElementById("checkoutForm").scrollIntoView({behavior:"smooth",block:"nearest"});
+    };
+    document.getElementById("checkoutForm").addEventListener("submit",e=>{
+      e.preventDefault();if(!cart.length)return;
+      const name=document.getElementById("customerName").value.trim();
+      const orderTotal=document.getElementById("total").textContent;
+      const orderNo=Math.floor(10000+Math.random()*90000);
+      cart=[];
+      updateCart();
+      document.getElementById("checkoutForm").reset();
+      document.getElementById("successNotice").innerHTML=`تم استلام طلبك التجريبي يا ${name}! 💚<br>رقم الطلب: <strong>#${orderNo}</strong><br>إجمالي الطلب: <strong>${orderTotal}</strong><br><small>ده نموذج تجريبي؛ الطلب لم يُرسل فعليًا إلى مطعم أو شركة توصيل.</small>`;
+      document.getElementById("successNotice").classList.add("show");
+    });
+    renderFoods();updateCart();
+  </script>
+</body>
+</html>
